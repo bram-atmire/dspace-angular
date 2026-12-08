@@ -34,6 +34,7 @@ import { ServerHardRedirectService } from '@dspace/core/services/server-hard-red
 import { ServerXhrService } from '@dspace/core/services/server-xhr.service';
 import { MathService } from '@dspace/core/shared/math.service';
 import { ServerMathService } from '@dspace/core/shared/server-math.service';
+import { RestFailureInterceptor } from '@dspace/core/ssr/rest-failure.interceptor';
 import { AngularticsProviderMock } from '@dspace/core/testing/angulartics-provider.service.mock';
 import { Angulartics2Mock } from '@dspace/core/testing/angulartics2.service.mock';
 import { ServerXSRFService } from '@dspace/core/xsrf/server-xsrf.service';
@@ -130,6 +131,12 @@ export const serverAppConfig: ApplicationConfig = mergeApplicationConfig({
     {
       provide: HTTP_INTERCEPTORS,
       useClass: ForwardClientIpInterceptor,
+      multi: true,
+    },
+    // register RestFailureInterceptor as HttpInterceptor
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: RestFailureInterceptor,
       multi: true,
     },
     {

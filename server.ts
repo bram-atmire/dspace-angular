@@ -57,6 +57,7 @@ import {
   RESPONSE,
 } from './src/express.tokens';
 import { SsrExcludePatterns } from './src/config/ssr-config.interface';
+import { SSR_REST_REQUEST_FAILED } from './src/app/core/ssr/rest-failure.interceptor';
 
 /*
  * Set path for the browser application's dist folder
@@ -522,6 +523,11 @@ function saveToCache(req, page: any) {
     if (key.startsWith('/reload')) { return; }
     // Only cache a fully rendered 200 response.
     if (req.res.statusCode !== 200) { return; }
+    // Do not cache a page that is incomplete because a REST request failed temporarily during the render
+    if (req.res.locals?.[SSR_REST_REQUEST_FAILED]) {
+      if (environment.cache.serverSide.debug) { console.log(`CACHE SKIP FOR ${key}: a REST request failed during the render.`); }
+      return;
+    }
 
     // Retrieve response headers to save, if any
     const headers = retrieveHeaders(req.res);
